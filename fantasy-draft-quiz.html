@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indigo Girls Album Quiz</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .quiz-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .header {
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .question-card {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+        
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        
+        .album-title {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #333;
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 2px dashed #667eea;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+        
+        .real-btn {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .fake-btn {
+            background: #f44336;
+            color: white;
+        }
+        
+        .pass-btn {
+            background: #ff9800;
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .score-display {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .timer {
+            background: #ff4757;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 10px 0;
+            display: inline-block;
+        }
+        
+        .start-screen, .end-screen {
+            text-align: center;
+        }
+        
+        .start-btn {
+            background: #667eea;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 30px;
+            margin-top: 20px;
+        }
+        
+        .final-score {
+            font-size: 3em;
+            color: #667eea;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        
+        .correct {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .incorrect {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .passed {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="header">
+            <h1>🎵 Indigo Girls Album Quiz 🎵</h1>
+            <p class="subtitle">Real or Fake? You decide!</p>
+        </div>
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="start-screen">
+            <p>Decide if the album name is a real or fake Indigo Girls album!</p>
+            <p><strong>Rules:</strong></p>
+            <p>• +1 point for correct answers<br>
+            • -0.5 points for wrong answers<br>
+            • 0 points for passing<br>
+            • 45 seconds total time limit</p>
+            <div style="margin: 20px 0;">
+                <input type="text" id="player-name" placeholder="Enter your name" 
+                       style="padding: 12px 20px; font-size: 1.1em; border: 2px solid #667eea; border-radius: 25px; width: 250px; text-align: center;">
+            </div>
+            <button class="start-btn" onclick="startQuiz()">Start Quiz</button>
+        </div>
+        
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="timer" id="timer">60</div>
+            <div class="score-display">
+                Question Progress: <span id="progress"></span>
+            </div>
+            
+            <div class="question-card">
+                <div class="question-number" id="question-number">Question 1 of 40</div>
+                <div class="album-title" id="album-title"></div>
+                <div class="buttons">
+                    <button class="real-btn" onclick="answer('real')">REAL</button>
+                    <button class="fake-btn" onclick="answer('fake')">FAKE</button>
+                    <button class="pass-btn" onclick="answer('pass')">PASS</button>
+                </div>
+                <div id="feedback" class="feedback hidden"></div>
+            </div>
+        </div>
+        
+        <!-- End Screen -->
+        <div id="end-screen" class="hidden end-screen">
+            <h2>Quiz Complete!</h2>
+            <h3 id="player-display" style="color: #667eea; margin-bottom: 15px;"></h3>
+            <div class="final-score" id="final-score">0</div>
+            <p id="result-message"></p>
+            <div id="leaderboard" style="background: #f8f9ff; padding: 20px; border-radius: 15px; margin: 20px 0; text-align: left;">
+                <h4 style="text-align: center; color: #667eea; margin-top: 0;">📊 Results Summary</h4>
+                <p style="text-align: center; font-size: 0.9em; color: #666; margin-bottom: 15px;">
+                    ✅ Results automatically submitted to Google Form!
+                </p>
+                <div id="results-list"></div>
+            </div>
+            <button class="start-btn" onclick="resetQuiz()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data - 20 real, 20 fake albums
+        const albums = [
+            // Real albums (20)
+            {title: "Strange Fire", real: true},
+            {title: "Indigo Girls", real: true},
+            {title: "Nomads Indians Saints", real: true},
+            {title: "Rites of Passage", real: true},
+            {title: "Swamp Ophelia", real: true},
+            {title: "Shaming of the Sun", real: true},
+            {title: "Come On Now Social", real: true},
+            {title: "Become You", real: true},
+            {title: "All That We Let In", real: true},
+            {title: "Despite Our Differences", real: true},
+            {title: "Poseidon and the Bitter Bug", real: true},
+            {title: "Beauty Queen Sister", real: true},
+            {title: "One Lost Day", real: true},
+            {title: "Look Long", real: true},
+            {title: "1200 Curfews", real: true},
+            {title: "Live with the University of Colorado Symphony Orchestra", real: true},
+            {title: "Rarities", real: true},
+            {title: "Retrospective", real: true},
+            {title: "Staring Down the Brilliant Dream", real: true},
+            {title: "Live: Back on the Bus, Y'all", real: true},
+            
+            // Fake albums (20)
+            {title: "Borrowed Light", real: false},
+            {title: "The Gathering Storm", real: false},
+            {title: "Wild Running River", real: false},
+            {title: "Songlines and Satellites", real: false},
+            {title: "After the Revolution", real: false},
+            {title: "Paper Moon Rising", real: false},
+            {title: "The Weight of Grace", real: false},
+            {title: "Crossing Bridges", real: false},
+            {title: "Hollow Tree Symphony", real: false},
+            {title: "The Long View Home", real: false},
+            {title: "Thunder Over Carolina", real: false},
+            {title: "Miles from Yesterday", real: false},
+            {title: "Restless Heart Companion", real: false},
+            {title: "The Space Between Stories", real: false},
+            {title: "Traveling Light", real: false},
+            {title: "Deeper Well", real: false},
+            {title: "The Turning Wheel", real: false},
+            {title: "Southern Cross & Crescent Moon", real: false},
+            {title: "Where the River Bends", real: false},
+            {title: "Campfire Chronicles", real: false}
+        ];
+        
+        let currentQuestion = 0;
+        let score = 0;
+        let timeLeft = 45;
+        let timer;
+        let shuffledAlbums = [];
+        let playerName = "";
+        let results = []; // Store all results
+        
+        // Google Forms integration - Replace with your actual form URL
+        const GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfSBBKmyCKVtqfuqJN2Ug0QbmCcjL6__yf9ayIrzQzMpdJotw/formResponse';
+        const NAME_FIELD = 'entry.14370918';
+        const SCORE_FIELD = 'entry.101133044';
+        const QUESTIONS_FIELD = 'entry.2083728487';
+        
+        function submitToGoogleForm(name, score, questionsAnswered) {
+            // Only submit if form URL is configured
+            if (GOOGLE_FORM_URL === 'YOUR_GOOGLE_FORM_URL_HERE') {
+                console.log('Google Form not configured. Results:', {name, score, questionsAnswered});
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append(NAME_FIELD, name);
+            formData.append(SCORE_FIELD, score);
+            formData.append(QUESTIONS_FIELD, questionsAnswered);
+            
+            // Add required hidden fields that Google Forms expects
+            formData.append('fvv', '1');
+            formData.append('partialResponse', '[null,null,"6272757035548979755"]');
+            formData.append('pageHistory', '0');
+            formData.append('fbzx', '6272757035548979755');
+            formData.append('submissionTimestamp', Date.now().toString());
+            
+            fetch(GOOGLE_FORM_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: formData
+            }).then(() => {
+                console.log('Form submitted successfully');
+            }).catch(error => {
+                console.log('Form submission completed (expected in no-cors mode)');
+            });
+        }
+        
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+        
+        function startQuiz() {
+            playerName = document.getElementById('player-name').value.trim();
+            if (!playerName) {
+                alert('Please enter your name before starting!');
+                return;
+            }
+            
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            
+            shuffledAlbums = shuffleArray(albums);
+            currentQuestion = 0;
+            score = 0;
+            timeLeft = 60;
+            
+            startTimer();
+            showQuestion();
+        }
+        
+        function startTimer() {
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    endQuiz();
+                }
+            }, 1000);
+        }
+        
+        function showQuestion() {
+            if (currentQuestion >= 40 || timeLeft <= 0) {
+                endQuiz();
+                return;
+            }
+            
+            document.getElementById('question-number').textContent = `Question ${currentQuestion + 1} of 40`;
+            document.getElementById('album-title').textContent = shuffledAlbums[currentQuestion].title;
+            document.getElementById('progress').textContent = `${currentQuestion + 1}/40`;
+            document.getElementById('feedback').classList.add('hidden');
+        }
+        
+        function answer(choice) {
+            const isReal = shuffledAlbums[currentQuestion].real;
+            
+            // Store the answer but don't show feedback or score yet
+            if (choice === 'pass') {
+                // No scoring change for pass
+            } else if ((choice === 'real' && isReal) || (choice === 'fake' && !isReal)) {
+                score += 1;
+            } else {
+                score -= 0.5;
+            }
+            
+            // Move to next question immediately
+            currentQuestion++;
+            showQuestion();
+        }
+        
+        function endQuiz() {
+            clearInterval(timer);
+            
+            // Store this result
+            const result = {
+                name: playerName,
+                score: parseFloat(score.toFixed(1)),
+                questionsAnswered: currentQuestion,
+                timestamp: new Date().toLocaleTimeString()
+            };
+            results.push(result);
+            
+            // Submit to Google Form
+            submitToGoogleForm(playerName, score.toFixed(1), currentQuestion);
+            
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            
+            document.getElementById('player-display').textContent = `${playerName}'s Results:`;
+            document.getElementById('final-score').textContent = score.toFixed(1);
+            
+            let message = "";
+            if (score >= 30) {
+                message = "🏆 Indigo Girls Superfan! Amazing!";
+            } else if (score >= 20) {
+                message = "🎵 Nice work! You know your stuff!";
+            } else if (score >= 10) {
+                message = "👍 Not bad! Room for improvement!";
+            } else if (score >= 0) {
+                message = "😅 Maybe stick to the hits!";
+            } else {
+                message = "😬 Oof. Time to listen to more Indigo Girls!";
+            }
+            
+            document.getElementById('result-message').textContent = message;
+            
+            // Display all results
+            displayResults();
+        }
+        
+        function displayResults() {
+            const resultsList = document.getElementById('results-list');
+            const sortedResults = [...results].sort((a, b) => b.score - a.score);
+            
+            let html = '';
+            sortedResults.forEach((result, index) => {
+                const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}.`;
+                html += `
+                    <div style="padding: 8px; margin: 5px 0; background: white; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        <span><strong>${medal} ${result.name}</strong></span>
+                        <span style="color: #667eea; font-weight: bold;">${result.score} pts</span>
+                    </div>
+                `;
+            });
+            
+            if (html === '') {
+                html = '<p style="text-align: center; color: #666;">No results yet!</p>';
+            }
+            
+            resultsList.innerHTML = html;
+        }
+        
+        function resetQuiz() {
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
